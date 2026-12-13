@@ -27,11 +27,11 @@ h1{font:800 clamp(38px,6vw,52px)/1.05 var(--fc);margin:0 0 8px}
 h2{font:700 25px/1.1 var(--fc);margin:0 0 12px}
 .inapp{margin:0 0 22px;padding:12px 16px;border-radius:12px;background:light-dark(#fff3d1,#3a2f12);color:var(--ink);font-size:15px}
 .inapp[hidden]{display:none}
-.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
-@media(min-width:760px){.grid{grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:start}}
-@media(min-width:1040px){.grid{grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:40px}}
+.setup{display:grid;grid-template-columns:minmax(0,1fr)}
 .step{padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:20px}
 .step:last-child{border:0;margin:0;padding:0}
+@media(min-width:980px){.setup{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr) minmax(0,1.1fr);gap:44px;align-items:start}.setup .step{border:0;margin:0;padding:0}}
+.player{margin-top:clamp(28px,4vw,48px);scroll-margin-top:10px}
 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 17px/1 var(--fc);margin-right:10px;vertical-align:2px}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .chip{min-height:54px;padding:7px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px/1.15 var(--fb);cursor:pointer;text-align:left}
@@ -58,7 +58,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
 .qnote{flex-basis:100%;font-size:14px;color:var(--mut)}
 .primary{min-height:50px;width:100%;border:0;border-radius:12px;background:var(--red);color:#fff;font:700 22px var(--fc);cursor:pointer}
 .primary:disabled{opacity:.45;cursor:not-allowed}
-.run{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--panel)}
+.run{margin:0 0 12px;padding:14px 16px;border-radius:12px;background:var(--panel)}
 .run[hidden]{display:none}
 .runhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .runhead b{font:700 21px/1.1 var(--fc)}
@@ -68,14 +68,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
 .ghost{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px var(--fb);cursor:pointer;flex:none}
 .ghost[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ghost[hidden]{display:none}
-.err{color:var(--bad);font-weight:600;margin:12px 0 0}
+.err{color:var(--bad);font-weight:600;margin:0 0 12px;scroll-margin:80px}
 .private{font-size:14px;color:var(--mut);margin:12px 0 0}
-.stage{position:relative;display:flex;justify-content:center;align-items:center;background:#0c0e12;border-radius:16px;overflow:hidden;height:clamp(400px,82vh,900px)}
-@media(max-width:759px){.stage{height:clamp(380px,72vh,700px)}}
+.stage{position:relative;display:flex;justify-content:center;align-items:center;background:#0c0e12;border-radius:16px;overflow:hidden;height:clamp(420px,calc(100vh - 160px),960px)}
+@media(max-width:759px){.stage{height:clamp(380px,74vh,720px)}}
 .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .stage canvas{position:relative;display:block;max-width:100%;max-height:100%}
-.badge{position:absolute;right:12px;bottom:12px;margin:0;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;z-index:2}
-.badge[hidden]{display:none}
 .controls{display:flex;align-items:center;gap:10px;margin-top:12px}
 .controls button{width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer;flex:none}
 .controls svg{width:22px;height:22px;fill:currentColor}
@@ -85,6 +83,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:10px}
 .repnav{display:flex;flex-wrap:wrap;gap:6px}
 .repnav button{min-width:44px;height:44px;border-radius:10px;border:0;font:700 18px var(--fc);color:#fff;cursor:pointer}
+.tright{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lay{display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px}
+.lay select{height:44px;font:600 15px var(--fb);border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px}
+.savenote{margin:12px 0 0;font-size:14px;color:var(--mut)}
 .results{background:var(--panel)}
 .results[hidden]{display:none}
 .results h2.big{font:800 clamp(32px,5vw,44px)/1.05 var(--fc);margin:0 0 6px}
@@ -159,8 +161,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
 <main class="band">
   <div class="wrap">
   <p id="inapp" class="inapp" hidden>Opened this inside Instagram, TikTok or Facebook? Use that app's menu to open the page in Safari or Chrome, so saving your graded video works.</p>
-  <div class="grid">
-    <section aria-label="Set up">
+    <section class="setup" aria-label="Set up">
       <div class="step">
         <h2><span class="n">1</span>Exercise</h2>
         <div id="ex" class="chips" role="radiogroup" aria-label="Exercise"></div>
@@ -184,20 +185,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
         </label>
         <div class="acc"><span class="lab">Accuracy</span><div class="seg" role="group" aria-label="Accuracy"><button id="qBest" type="button" aria-pressed="true">Best</button><button id="qFast" type="button" aria-pressed="false">Faster</button></div><span id="qNote" class="qnote"></span></div>
         <button id="go" class="primary" type="button" disabled>Grade my reps</button>
-        <div id="run" class="run" hidden aria-live="polite">
-          <div class="runhead"><b id="runT">Loading the tracker</b><button id="cancel" class="ghost" type="button">Cancel</button></div>
-          <div class="bar"><i id="runBar"></i></div><p id="runS"></p>
-        </div>
-        <p id="err" class="err" role="alert" hidden></p>
         <p class="private">Runs entirely in this browser tab. Your video never leaves your device.</p>
       </div>
     </section>
 
-    <section aria-label="Playback">
+    <section id="player" class="player" aria-label="Playback">
+      <div id="run" class="run" hidden aria-live="polite">
+        <div class="runhead"><b id="runT">Loading the tracker</b><button id="cancel" class="ghost" type="button">Cancel</button></div>
+        <div class="bar"><i id="runBar"></i></div><p id="runS"></p>
+      </div>
+      <p id="err" class="err" role="alert" hidden></p>
       <div id="stage" class="stage" tabindex="0" aria-label="Playback with coaching overlay. Space plays or pauses, arrow keys step.">
         <video id="vid" playsinline muted preload="auto"></video>
         <canvas id="cv" width="720" height="1280"></canvas>
-        <p id="badge" class="badge">Sample set</p>
       </div>
       <div class="controls">
         <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24"><path id="playIc" d="M8 5v14l11-7z"/></svg></button>
@@ -207,10 +207,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
       </div>
       <div class="tools">
         <div id="repNav" class="repnav" aria-label="Jump to rep"></div>
-        <button id="rawBtn" class="ghost" type="button" aria-pressed="false" hidden>Show raw tracking</button>
+        <div class="tright">
+          <label class="lay">Layout <select id="lay"><option value="auto">Auto</option><option value="side">Side by side</option><option value="story">Phone 9:16</option></select></label>
+          <button id="rawBtn" class="ghost" type="button" aria-pressed="false" hidden>Show raw tracking</button>
+        </div>
       </div>
     </section>
-  </div>
   </div>
 </main>
 
@@ -233,6 +235,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
       <button id="again" class="sec" type="button">Grade another video</button>
       <span id="actMsg" role="status"></span>
     </div>
+    <p class="savenote">The video is saved in the layout shown on the player. Choose Phone 9:16 under the player for Reels and TikTok.</p>
     <textarea id="copyBox" readonly hidden aria-label="Summary text"></textarea>
     <p id="method" class="note method"></p>
   </div>
@@ -651,11 +654,25 @@ function demoOutline(p){
 
 // ---------- player + overlay
 const vid=$('vid'),cv=$('cv'),G=cv.getContext('2d');
-const S={mode:'demo',A:null,raw:null,outl:[],W:720,H:1280,dur:0,t:0,playing:false,rate:1,last:0,raf:0,live:null,liveO:null,ts:0,tsBase:0,busy:false,ex:'squat',quality:'best',unit:'cm',floor:0,onEnd:null,rec:false,url:null,wasm:null,rawView:false,L:null,status:'',cancel:false,masks:true,recBlob:null,recFor:null};
+const S={mode:'demo',A:null,raw:null,outl:[],W:720,H:1280,dur:0,t:0,playing:false,rate:1,last:0,raf:0,live:null,liveO:null,ts:0,tsBase:0,busy:false,ex:'squat',quality:'best',unit:'cm',floor:0,onEnd:null,rec:false,url:null,wasm:null,rawView:false,layPref:'auto',view:'side',L:null,status:'',cancel:false,masks:true,recBlob:null,recFor:null};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const D=demoFrames();
 
-function sizeCanvas(W,H){const sc=Math.min(1,1280/Math.max(W,H));cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);S.L=null}
+// Two layouts. "side": the whole video with a two-column coaching panel beside it (wide screens).
+// "story": a 9:16 frame with the video cropped around the lifter and the panel over one side (phones, Reels).
+const vsc=()=>Math.min(1,1280/Math.max(S.W,S.H)),ev=x=>2*Math.round(x/2); // video encoders want even frame sizes
+const GAP=1.1,COLA=['phase','tiles','chart','speed','cue'],COLB=['live','checks','nums'],SIDEW=18*2+GAP*3;
+function secHeights(A){const ex=EX[A.ex],nT=Math.min(A.reps.length,8),rows=Math.ceil(nT/4),nC=Math.max(...A.reps.map(r=>r.checks.length));
+  return{head:5.4,phase:2,tiles:rows*3.4+(rows-1)*.4,chart:12.2,speed:4.6,nums:1.9+Math.ceil((ex.key?6:5)/2)*2.5,live:1.9+ex.live.length*1.8,checks:1.9+nC*1.55,cue:4.6,foot:1.3}}
+const colH=(h,ids)=>ids.reduce((s,id)=>s+h[id],0)+(ids.length-1)*GAP;
+function sideNeed(A){const h=secHeights(A);return h.head+GAP+Math.max(colH(h,COLA),colH(h,COLB))+GAP+h.foot+1.4}
+function autoView(){const r=$('stage').getBoundingClientRect();return r.width>=r.height*1.05?'side':'story'}
+function fitCanvas(){
+  const vs=vsc(),vw=ev(S.W*vs),vh=ev(S.H*vs);let W=vw;
+  if(S.A&&!S.rawView&&S.view==='side')W=vw+ev(vh/sideNeed(S.A)*SIDEW);
+  if(cv.width!==W)cv.width=W;if(cv.height!==vh)cv.height=vh;S.L=null;
+}
+function setView(){S.view=S.layPref==='auto'?autoView():S.layPref;fitCanvas()}
 function nearest(F,T){let a=0,b=F.length-1;while(a<b){const m=(a+b)>>1;if(F[m].t<T)a=m+1;else b=m}if(a>0&&Math.abs(F[a-1].t-T)<Math.abs(F[a].t-T))a--;return a}
 function rrect(g,x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
 function wrapText(g,text,maxW){const out=[];let l='';for(const w of text.split(' ')){const t=l?l+' '+w:w;if(g.measureText(t).width>maxW&&l){out.push(l);l=w}else l=t}if(l)out.push(l);return out}
@@ -669,25 +686,32 @@ function outlineAt(i){
 function phaseAt(r,T,t){if(!r)return 0;if(r.w1&&T<t[r.w1[0]])return 0;if(r.w1&&T<=t[r.w1[1]])return 1;if(T<t[r.w2[0]])return 2;if(T<=t[r.w2[1]])return 3;return 0}
 function fmtVal(L,v){if(!fin(v))return'–';const sg=L.sign&&r0(v)>0?'+':'';if(L.u==='°')return`${sg}${r0(v)}°`;const a=Math.abs(v)<10?r1(v).toFixed(1):String(r0(v));return`${sg}${a.replace('-','−')} cm`}
 
-// layout: the video is cropped sideways so the lifter sits in the open area, and the coaching panel fills the rest
 function getLayout(){
-  const W=cv.width,H=cv.height,A=S.A,sig=`${W}x${H}:${A?A.id:0}`;
+  const W=cv.width,H=cv.height,A=S.A,sig=`${W}x${H}:${A?A.id:0}:${S.view}:${S.rawView}`;
   if(S.L&&S.L.sig===sig)return S.L;
-  const L={sig,W,H,k:W/S.W,ks:W/S.W,s:1,ox:0,oy:0,vx0:0,vx1:W,P:0};
-  if(A){
-    const ar=H/W,c=A.c;L.P=Math.round(W*(ar>=1.3?.44:ar>=.9?.4:.33));const Wr=W-L.P,bw=(c.ex1-c.ex0)*L.k,bc=(c.ex0+c.ex1)/2*L.k;
-    if(bc<=W/2){L.px=W-L.P;L.vx0=0;L.vx1=Wr}else{L.px=0;L.vx0=L.P;L.vx1=W}
-    // shrink the frame a little if the body would not fit beside the panel, then centre the body in the open area
-    L.s=Math.max(.75,Math.min(1,Wr*.94/bw));L.ks=L.k*L.s;L.oy=(H-H*L.s)/2;
-    const vw=W*L.s;let ox=(L.vx0+L.vx1)/2-bc*L.s;if(vw>=Wr)ox=Math.max(L.vx1-vw,Math.min(L.vx0,ox));L.ox=ox;
-    L.pad=Math.round(L.P*.065);L.cw=L.P-2*L.pad;const u=L.u=Math.min(L.cw/18,H/44);
-    const ex=EX[A.ex],nT=Math.min(A.reps.length,8),rows=Math.ceil(nT/4),nC=Math.max(...A.reps.map(r=>r.checks.length));
-    const hs={head:5.4,phase:2,tiles:rows*3.4+(rows-1)*.4,chart:12.2,speed:4.6,nums:1.9+Math.ceil((ex.key?6:5)/2)*2.5,live:1.9+ex.live.length*1.8,checks:1.9+nC*1.55,cue:3.9,foot:1.3};
-    const pri=['head','cue','foot','tiles','chart','speed','checks','live','phase','nums'],order=['head','phase','tiles','chart','speed','nums','live','checks','cue','foot'];
-    const avail=H/u-1.2,gap=1.1,inc=new Set();let used=0;
-    for(const id of pri){const add=hs[id]+(inc.size?gap:0);if(used+add<=avail){inc.add(id);used+=add}}
-    const ids=order.filter(id=>inc.has(id)),g2=gap+Math.min(1.3,Math.max(0,avail-used)/Math.max(1,ids.length-1));
-    let y=0;L.secs=[];for(const id of ids){const h=hs[id]*u;L.secs.push({id,y,h});y+=h+g2*u}
+  const vs=vsc(),vw=ev(S.W*vs),L={sig,W,H,k:vs,ks:vs,s:1,ox:0,oy:0,vx0:0,vx1:W,P:0,secs:[]};
+  if(A&&!S.rawView){
+    const c=A.c,hs=secHeights(A);
+    if(W>vw+10){
+      // side by side: the full video, then the panel; the header and footer span both panel columns
+      const u=L.u=H/sideNeed(A),cw=18*u;L.px=vw;L.P=W-vw;L.vx1=vw;L.pad=GAP*u;
+      L.secs.push({id:'head',x:L.px+L.pad,w:L.P-2*L.pad,y:0,h:hs.head*u});
+      for(const[ids,x]of[[COLA,L.px+L.pad],[COLB,L.px+2*L.pad+cw]]){let y=(hs.head+GAP)*u;for(const id of ids){L.secs.push({id,x,w:cw,y,h:hs[id]*u});y+=(hs[id]+GAP)*u}}
+      L.secs.push({id:'foot',x:L.px+L.pad,w:L.P-2*L.pad,y:H-(hs.foot+.4)*u,h:hs.foot*u});
+    }else{
+      // 9:16: crop the video sideways so the lifter sits in the open area, and lay the panel over the rest
+      const ar=H/W;L.P=Math.round(W*(ar>=1.3?.46:ar>=.9?.4:.33));const Wr=W-L.P,bw=(c.ex1-c.ex0)*L.k,bc=(c.ex0+c.ex1)/2*L.k;
+      if(bc<=W/2){L.px=W-L.P;L.vx0=0;L.vx1=Wr}else{L.px=0;L.vx0=L.P;L.vx1=W}
+      // shrink the frame a little if the body would not fit beside the panel, then centre the body in the open area
+      L.s=Math.max(.75,Math.min(1,Wr*.94/bw));L.ks=L.k*L.s;L.oy=(H-H*L.s)/2;
+      const sw=W*L.s;let ox=(L.vx0+L.vx1)/2-bc*L.s;if(sw>=Wr)ox=Math.max(L.vx1-sw,Math.min(L.vx0,ox));L.ox=ox;
+      L.pad=Math.round(L.P*.06);const cw=L.P-2*L.pad,u=L.u=Math.min(cw/16,H/42);
+      const pri=['head','cue','foot','tiles','chart','speed','live','checks','phase','nums'],order=['head','phase','tiles','chart','speed','nums','live','checks','cue','foot'];
+      const avail=H/u-1.2,inc=new Set();let used=0;
+      for(const id of pri){const add=hs[id]+(inc.size?GAP:0);if(used+add<=avail){inc.add(id);used+=add}}
+      const ids=order.filter(id=>inc.has(id)),g2=GAP+Math.min(1.3,Math.max(0,avail-used)/Math.max(1,ids.length-1));
+      let y=0;for(const id of ids){const h=hs[id]*u;L.secs.push({id,x:L.px+L.pad,w:cw,y,h});y+=h+g2*u}
+    }
   }
   return S.L=L;
 }
@@ -712,7 +736,7 @@ function chipText(g,W,H,title,line){
 function draw(T){
   if(S.rawView&&(S.raw||S.mode==='demo'))return drawRaw(T);
   if(S.A)return drawGraded(T);
-  const g=G,W=cv.width,H=cv.height,k=W/S.W,lw=Math.max(3,Math.min(W,H)/36*.36);
+  const g=G,W=cv.width,H=cv.height,k=vsc(),lw=Math.max(3,Math.min(W,H)/36*.36);
   drawScene(g,W,H,0,0,k,null);
   const p=S.live;
   if(p){strokeOutline(g,S.liveO,k,0,0,lw);g.lineCap='round';g.strokeStyle='#fff';g.lineWidth=lw;
@@ -721,7 +745,7 @@ function draw(T){
   if(S.busy&&S.status)chipText(g,W,H,'Tracking',S.status);
 }
 function drawRaw(T){
-  const g=G,W=cv.width,H=cv.height,k=W/S.W,F=S.mode==='demo'?D.F:S.raw,i=nearest(F,T),p=F[i].p;
+  const g=G,W=cv.width,H=cv.height,k=vsc(),F=S.mode==='demo'?D.F:S.raw,i=nearest(F,T),p=F[i].p;
   drawScene(g,W,H,0,0,k,S.mode==='demo'?p:null);
   if(p){const X=j=>p[j*3]*k,Y=j=>p[j*3+1]*k,r=Math.max(3.5,W/160);g.lineCap='round';g.lineWidth=Math.max(2,W/360);g.strokeStyle='rgba(255,255,255,.8)';
     for(const[a,b]of BONES){g.beginPath();g.moveTo(X(a),Y(a));g.lineTo(X(b),Y(b));g.stroke()}
@@ -733,6 +757,8 @@ function drawGraded(T){
   const cur=R.find(r=>T>=t[r.i0]&&T<t[r.i1])||null;let last=null;for(const r of R)if(t[r.i1]<=T+1e-6)last=r;
   drawScene(g,L.W,L.H,L.ox,L.oy,L.ks,p);
   if(p)drawBody(g,L,p,i,cur,last);
+  if(S.mode==='demo'){const u0=Math.min(L.W,L.H)/36;font(g,800,u0*1.05,FC);const tx='SAMPLE SET',tw=g.measureText(tx).width,x=L.vx0+u0,y=L.H-u0*2.6;
+    rrect(g,x,y,tw+u0*1.2,u0*1.7,u0*.4);g.fillStyle='rgba(8,11,20,.75)';g.fill();g.fillStyle=YEL;g.fillText(tx,x+u0*.6,y+u0*1.22)}
   drawPanel(g,L,T,i,p,cur,last,phaseAt(cur,T,t));
 }
 function drawBody(g,L,p,i,cur,last){
@@ -745,7 +771,7 @@ function drawBody(g,L,p,i,cur,last){
   g.setLineDash([lw*1.3,lw*1.3]);g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=Math.max(1.5,lw*.34);
   if(ex.ref==='line'){const J=SIDES[side],a=[X(J.sh),Y(J.sh)],b=[X(J.an),Y(J.an)],dx=b[0]-a[0],dy=b[1]-a[1];g.beginPath();g.moveTo(a[0]-dx*.15,a[1]-dy*.15);g.lineTo(b[0]+dx*.12,b[1]+dy*.12);g.stroke()}
   else if(fin(c.refX)){const x=c.refX*k+ox;g.beginPath();g.moveTo(x,0);g.lineTo(x,L.H);g.stroke();
-    g.setLineDash([]);font(g,600,u0*.9);const tx=REFN[ex.ref],tw=g.measureText(tx).width;rrect(g,x-tw/2-u0*.4,L.H-u0*2.3,tw+u0*.8,u0*1.5,u0*.4);g.fillStyle='rgba(8,11,20,.7)';g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(tx,x,L.H-u0*1.2);g.textAlign='left'}
+    g.setLineDash([]);font(g,600,u0*.9);const tx=REFN[ex.ref],tw=g.measureText(tx).width;const ty=L.oy+u0*.8;rrect(g,x-tw/2-u0*.4,ty,tw+u0*.8,u0*1.5,u0*.4);g.fillStyle='rgba(8,11,20,.7)';g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(tx,x,ty+u0*1.1);g.textAlign='left'}
   g.setLineDash([]);
   // bar path for this rep
   if(ex.trail&&cur){const w=SIDES[side][ex.bar];g.beginPath();let on=false;for(let j=cur.i0;j<=i;j++){const q=A.F[j].p;if(!q)continue;const x=q[w*3]*k+ox,y=q[w*3+1]*k+oy;if(on)g.lineTo(x,y);else{g.moveTo(x,y);on=true}}
@@ -780,10 +806,10 @@ function secHead(g,x0,w,y,u,txt,right){
   if(right){font(g,500,u*.88);g.fillStyle=MUT;g.textAlign='right';g.fillText(fitT(g,right,w*.36),x0+w,y+u*1.05);g.textAlign='left'}
 }
 function drawPanel(g,L,T,i,p,cur,last,ph){
-  const A=S.A,ex=EX[A.ex],c=A.c,t=c.t,u=L.u,x0=L.px+L.pad,w=L.cw,R=A.reps,isDone=r=>t[r.i1]<=T+1e-6;
+  const A=S.A,ex=EX[A.ex],c=A.c,t=c.t,u=L.u,R=A.reps,isDone=r=>t[r.i1]<=T+1e-6;
   const done=R.filter(isDone),show=cur||last,shown=show&&isDone(show),sn=show?R.indexOf(show)+1:0;
   g.save();g.fillStyle='rgba(8,11,20,.9)';g.fillRect(L.px,0,L.P,L.H);g.textBaseline='alphabetic';g.textAlign='left';
-  for(const s of L.secs){const y=s.y;
+  for(const s of L.secs){const y=s.y,x0=s.x,w=s.w;
     if(s.id==='head'){
       g.fillStyle=BLU;g.fillRect(L.px,0,L.P,s.h);
       const sc=done.length?String(Math.round(avg(done.map(r=>r.score)))):'–',right=x0+w,base=s.h-u*1.75;
@@ -803,8 +829,8 @@ function drawPanel(g,L,T,i,p,cur,last,ph){
         font(g,800,u*1.55,FC);g.fillStyle=f?ST[lvlScore(r.score)]:'rgba(255,255,255,.35)';g.fillText(f?String(r.score):'–',x+u*.4,yy+u*2.5);
         const nd=r.checks.length,ds=Math.min(u*.36,(tw-u*.8)/(nd*1.55));for(let d=0;d<nd;d++){g.fillStyle=f?ST[lvl(r.checks[d].s)]:'rgba(255,255,255,.18)';g.fillRect(x+u*.4+d*ds*1.55,yy+th-u*.7,ds,ds)}}
     }else if(s.id==='chart'){
-      font(g,700,u*1.02);g.fillStyle='#fff';g.fillText(fitT(g,ex.chart.label,w*.68),x0,y+u*1.05);
-      font(g,500,u*.88);g.fillStyle=MUT;g.textAlign='right';g.fillText(`${T.toFixed(1)} of ${S.dur.toFixed(1)} s`,x0+w,y+u*1.05);g.textAlign='left';
+      font(g,700,u*1.02);g.fillStyle='#fff';g.fillText(fitT(g,ex.chart.label,w*.76),x0,y+u*1.05);
+      font(g,500,u*.88);g.fillStyle=MUT;g.textAlign='right';g.fillText(`${T.toFixed(1)} s`,x0+w,y+u*1.05);g.textAlign='left';
       const cy=y+u*1.7,ch=u*7.2,sy=cy+ch+u*.4,sh=u*2.4,mid=sy+sh/2;
       if(!L.cc){const N=Math.max(2,Math.round(w)),ys=new Float32Array(N),vs=new Float32Array(N);
         for(let q=0;q<N;q++){const j=nearest(A.F,q/(N-1)*S.dur);ys[q]=A.chart[j];vs[q]=c.vy[j]}
@@ -855,9 +881,11 @@ function drawPanel(g,L,T,i,p,cur,last,ph){
       if(!last){font(g,500,u*.92);g.fillStyle=MUT;g.fillText(fitT(g,'Coaching cues appear as each rep ends.',w),x0,y+u*1.5);continue}
       const worst=last.checks.filter(k=>k.s<.85).sort((a,b)=>(1-b.s)*b.w-(1-a.s)*a.w)[0],ln=R.indexOf(last)+1;
       const txt=worst?`Rep ${ln}: ${worst.cue}`:`Rep ${ln} was clean. Keep it up.`,col=worst?(worst.s<.6?'#d9271d':'#b86f00'):'#11804a';
-      font(g,700,u*1.04);let lines=wrapText(g,txt,w-u*1.4);if(lines.length>2)lines=[lines[0],fitT(g,lines.slice(1).join(' '),w-u*1.4)];
-      const bh=lines.length*u*1.38+u*1.1;rrect(g,x0,y,w,bh,u*.45);g.fillStyle=col;g.fill();
-      font(g,700,u*1.04);g.fillStyle='#fff';lines.forEach((l,j)=>g.fillText(l,x0+u*.6,y+u*1.45+j*u*1.38));
+      // up to two lines at full size, or three slightly smaller lines when the cue is long
+      const tw=w-u*1.2;let fs=1.04,lh=1.34;font(g,700,u*fs);let lines=wrapText(g,txt,tw);
+      if(lines.length>2){fs=.9;lh=1.16;font(g,700,u*fs);lines=wrapText(g,txt,tw);if(lines.length>3)lines=[lines[0],lines[1],fitT(g,lines.slice(2).join(' '),tw)]}
+      const bh=Math.min(s.h,lines.length*u*lh+u*1.05);rrect(g,x0,y,w,bh,u*.45);g.fillStyle=col;g.fill();
+      g.fillStyle='#fff';lines.forEach((l,j)=>g.fillText(l,x0+u*.6,y+u*(.45+fs)+j*u*lh));
     }else if(s.id==='foot'){
       font(g,500,u*.78);g.fillStyle=MUT;g.textAlign='center';g.fillText(fitT(g,`Rep grader · distances scaled to ${r0(A.hcm)} cm`,w),L.px+L.P/2,y+u*.95);g.textAlign='left';
     }
@@ -967,9 +995,9 @@ async function track(lm,target){
 
 // ---------- UI
 const prefs=(()=>{try{return JSON.parse(localStorage.getItem('repgrader:v1'))||{}}catch{return{}}})();
-const savePrefs=()=>{try{localStorage.setItem('repgrader:v1',JSON.stringify({ex:S.ex,unit:S.unit,cm:$('cm').value,ft:$('ft').value,in:$('in').value,quality:S.quality}))}catch{}};
+const savePrefs=()=>{try{localStorage.setItem('repgrader:v1',JSON.stringify({ex:S.ex,unit:S.unit,cm:$('cm').value,ft:$('ft').value,in:$('in').value,quality:S.quality,lay:S.layPref}))}catch{}};
 function run(title,txt,f){$('run').hidden=false;$('runT').textContent=title;$('runS').textContent=txt;$('runBar').style.width=Math.round(Math.max(0,Math.min(1,f))*100)+'%'}
-function showErr(m){$('err').hidden=!m;$('err').textContent=m||''}
+function showErr(m){$('err').hidden=!m;$('err').textContent=m||'';if(m)$('err').scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'})}
 function readHeight(){
   const cm=S.unit==='ft'?((+$('ft').value||0)*12+(+$('in').value||0))*2.54:+$('cm').value;
   if(!fin(cm)||cm<120||cm>230){showErr('Enter a height between 120 and 230 cm (about 4 ft 0 in to 7 ft 6 in).');return null}
@@ -980,12 +1008,12 @@ function setQuality(q){S.quality=q;$('qBest').setAttribute('aria-pressed',q==='b
   const ready=LM[q==='best'?'heavy':'full'];
   $('qNote').textContent=q==='best'?`Every frame, up to 30 a second, with the most accurate model.${ready?'':' 42 MB download the first time.'}`:`Every other frame with a lighter model: about twice as fast.${ready?'':' 21 MB download the first time.'}`}
 function renderChips(){$('ex').innerHTML=Object.entries(EX).map(([k,e])=>`<button type="button" class="chip" role="radio" data-k="${k}" aria-checked="${k===S.ex}" tabindex="${k===S.ex?0:-1}">${e.name}<small>${e.hint}</small></button>`).join('');$('tip').textContent=EX[S.ex].tip}
-function busy(b){S.busy=b;for(const id of['go','file','qBest','qFast','save','copy','again','rawBtn'])$(id).disabled=b||(id==='go'&&!S.file);$('drop').style.opacity=b?.6:1}
-function syncRaw(){$('rawBtn').setAttribute('aria-pressed',S.rawView);$('rawBtn').textContent=S.rawView?'Show coaching overlay':'Show raw tracking'}
+function busy(b){S.busy=b;for(const id of['go','file','qBest','qFast','save','copy','again','rawBtn','lay'])$(id).disabled=b||(id==='go'&&!S.file);$('drop').style.opacity=b?.6:1}
+function syncRaw(){fitCanvas();$('rawBtn').setAttribute('aria-pressed',S.rawView);$('rawBtn').textContent=S.rawView?'Show coaching overlay':'Show raw tracking'}
 function resetRec(){S.recBlob=null;S.recFor=null;$('save').textContent='Create coached video';$('actMsg').textContent=''}
 
 function renderResults(A,demo){
-  const ex=EX[A.ex],s=A.sum,R=A.reps;resetRec();S.L=null;
+  const ex=EX[A.ex],s=A.sum,R=A.reps;resetRec();setView();
   $('res').hidden=false;$('resNote').hidden=!demo;$('resWarn').hidden=!A.warn;$('resWarn').textContent=A.warn;
   $('resTitle').textContent=`${ex.name}: ${s.n} rep${s.n===1?'':'s'} graded`;
   $('score').textContent=s.score;$('score').style.color=`var(--${lvlScore(s.score)})`;$('grade').textContent=s.grade;
@@ -1016,18 +1044,18 @@ function summaryText(){
 }
 
 async function loadVideo(f){
-  pause();S.A=null;S.raw=null;S.outl=[];S.rawView=false;syncRaw();$('rawBtn').hidden=true;showErr('');$('res').hidden=true;$('repNav').innerHTML='';$('badge').hidden=true;resetRec();
+  pause();S.A=null;S.raw=null;S.outl=[];S.rawView=false;syncRaw();$('rawBtn').hidden=true;showErr('');$('res').hidden=true;$('repNav').innerHTML='';resetRec();
   if(S.url)URL.revokeObjectURL(S.url);S.url=URL.createObjectURL(f);S.mode='video';vid.src=S.url;
   await new Promise((res,rej)=>{vid.onloadedmetadata=res;vid.onerror=()=>rej(new Error('This browser can\'t read that video. Try an H.264 MP4, or Safari for an iPhone .MOV.'))});
   if(!fin(vid.duration)){vid.currentTime=1e9;await new Promise(r=>vid.addEventListener('durationchange',r,{once:true}))}
   if(!vid.videoWidth)throw new Error('This browser can\'t read that video. Try an H.264 MP4, or Safari for an iPhone .MOV.');
-  S.W=vid.videoWidth;S.H=vid.videoHeight;sizeCanvas(S.W,S.H);
+  S.W=vid.videoWidth;S.H=vid.videoHeight;fitCanvas();
   S.dur=Math.min(vid.duration,60);S.t=0;await seekAsync(0);draw(0);syncUi();
   $('dropS').textContent=`${vid.duration.toFixed(1)} s, ${vid.videoWidth}×${vid.videoHeight}${vid.duration>60.5?'. Only the first 60 s will be graded':''}. Tap to change.`;
 }
 function regrade(){
   if(!S.raw||S.busy)return;const h=readHeight();if(!h)return;showErr('');S.rawView=false;syncRaw();
-  try{S.A=analyze(S.raw,S.ex,h,S.W,S.H);renderResults(S.A,false);draw(S.t)}catch(e){S.A=null;S.L=null;$('res').hidden=true;$('repNav').innerHTML='';showErr(e.message);draw(S.t)}
+  try{S.A=analyze(S.raw,S.ex,h,S.W,S.H);renderResults(S.A,false);draw(S.t)}catch(e){S.A=null;fitCanvas();$('res').hidden=true;$('repNav').innerHTML='';showErr(e.message);draw(S.t)}
 }
 
 $('ex').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||S.busy)return;S.ex=b.dataset.k;renderChips();savePrefs();regrade()});
@@ -1045,7 +1073,7 @@ drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over'
 $('go').onclick=async()=>{
   if(!S.file||S.busy)return;const h=readHeight();if(!h)return;showErr('');busy(true);S.cancel=false;
   S.A=null;S.raw=null;S.outl=[];S.L=null;S.rawView=false;syncRaw();$('rawBtn').hidden=true;$('res').hidden=true;$('repNav').innerHTML='';resetRec();
-  run('Loading the tracker','',0);
+  run('Loading the tracker','',0);$('player').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
   try{const best=S.quality==='best',lm=await getLandmarker(best);setQuality(S.quality);
     run('Grading your reps','Starting…',0);
     const out=await track(lm,best?30:15);S.raw=out.F;S.outl=out.O;
@@ -1061,6 +1089,9 @@ $('seek').addEventListener('input',e=>{if(S.busy)return;seek(e.target.value/1000
 $('rate').onchange=e=>{S.rate=+e.target.value;if(S.mode==='video'&&!S.busy)vid.playbackRate=S.rate};
 for(const id of['reps','repNav'])$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-rep]');if(b&&!S.busy)playRep(+b.dataset.rep)});
 $('rawBtn').onclick=()=>{if(S.busy)return;S.rawView=!S.rawView;syncRaw();draw(S.t)};
+$('lay').onchange=e=>{if(S.busy){e.target.value=S.layPref;return}S.layPref=e.target.value;savePrefs();setView();resetRec();draw(S.t)};
+// in Auto, switch between side by side and 9:16 as the player changes shape
+if(window.ResizeObserver)new ResizeObserver(()=>{if(S.busy||S.layPref!=='auto'||!S.A)return;const v=autoView();if(v!==S.view){setView();draw(S.t)}}).observe($('stage'));
 $('again').onclick=()=>{if(S.busy)return;$('drop').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});$('file').click()};
 
 // ---------- saving the coached video (with the clip's own sound when the browser allows it)
@@ -1111,7 +1142,8 @@ if(/Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance|Snapchat/i.test(navigator.us
 S.ex=EX[prefs.ex]?prefs.ex:'squat';setUnit(prefs.unit==='ft'?'ft':'cm');
 if(prefs.cm)$('cm').value=prefs.cm;if(prefs.ft)$('ft').value=prefs.ft;if(prefs.in)$('in').value=prefs.in;
 setQuality(prefs.quality==='fast'?'fast':'best');renderChips();
-S.W=D.W;S.H=D.H;S.floor=D.floor;S.dur=D.dur;sizeCanvas(D.W,D.H);
+S.layPref=['side','story'].includes(prefs.lay)?prefs.lay:'auto';$('lay').value=S.layPref;
+S.W=D.W;S.H=D.H;S.floor=D.floor;S.dur=D.dur;fitCanvas();
 try{S.A=analyze(D.F,'squat',175,D.W,D.H);renderResults(S.A,true)}catch(e){console.error(e)}
 seek(reduced?3.2:0);if(!reduced)play();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!S.playing)draw(S.t)});
