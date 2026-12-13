@@ -1115,10 +1115,8 @@ S.W=D.W;S.H=D.H;S.floor=D.floor;S.dur=D.dur;sizeCanvas(D.W,D.H);
 try{S.A=analyze(D.F,'squat',175,D.W,D.H);renderResults(S.A,true)}catch(e){console.error(e)}
 seek(reduced?3.2:0);if(!reduced)play();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!S.playing)draw(S.t)});
-if(location.hash==='#probe')(async()=>{const o=[],src=SRC();
-  for(const[k,u]of[['cdn',src.lib+'wasm/vision_wasm_internal.wasm'],['model',src.model.full]]){try{const r=await fetch(u,{method:'HEAD'});o.push(`${k} ${r.status}`)}catch(e){o.push(`${k} blocked`)}}
-  try{await getLandmarker(false);o.push('tracker ready')}catch(e){o.push('tracker failed: '+(e.message||e))}
-  run('Probe',o.join(' | '),1)})();
+// self-test: open the page with #probe to check that the tracker downloads and starts here
+if(location.hash==='#probe')(async()=>{let o;try{await getLandmarker(false);o='tracker ready'}catch(e){o='tracker failed: '+(e.message||e)}run('Probe',o,1)})();
 }
 </script>
 </body>
