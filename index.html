@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rep grader</title>
+<meta name="author" content="taranidhran1206-a11y">
+<!-- Rep grader. (c) 2026 taranidhran1206-a11y. Original: https://taranidhran1206-a11y.github.io/rep-grader/ -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -78,7 +80,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
 .private{font-size:14px;color:var(--mut);margin:12px 0 0}
 .stage{position:relative;display:flex;justify-content:center;align-items:center;background:#0c0e12;border-radius:16px;overflow:hidden;height:clamp(420px,calc(100vh - 160px),960px)}
 @media(max-width:759px){.stage{height:clamp(380px,74vh,720px)}}
-.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none}
 .stage canvas{position:relative;display:block;max-width:100%;max-height:100%}
 .controls{display:flex;align-items:center;gap:10px;margin-top:12px}
 .controls button{width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer;flex:none}
@@ -157,6 +159,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
 .foot p,.foot li{margin:0;font-size:15px;color:var(--mut)}
 .foot ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .foot b{color:var(--ink);font-weight:600}
+.copyr{grid-column:1/-1;margin:10px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}.copyr b{color:var(--ink)}.copyr a{color:var(--blueInk)}
+#own{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#111318;color:#fff;font:600 14px var(--fb);border-top:2px solid var(--red)}
+#own a{color:#8ea8ff}#own button{margin-left:6px;width:30px;height:30px;border-radius:50%;border:0;background:#2a2f3a;color:#fff;font-size:18px;line-height:1;cursor:pointer;flex:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -268,6 +273,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
       <li><b>Distances and speeds</b> are scaled from your height with standard body proportions: about ±10%.</li>
       <li><b>Scores:</b> each check that slips costs points, and the cue says what to change.</li></ul></div>
     <div><h3>Limits</h3><p>Angles are measured in the camera's view, so a true side or rear view gives the truest numbers. It can't see spine rounding, grip or how heavy the weight is. Not medical advice: stop if anything hurts.</p></div>
+    <p class="copyr">© 2026 <b>Rep grader</b> · built by taranidhran1206-a11y · <a href="https://taranidhran1206-a11y.github.io/rep-grader/">original site</a></p>
   </div>
 </footer>
 
@@ -283,6 +289,7 @@ const LEFT=new Set([7,11,13,15,17,19,21,23,25,27,29,31]),RIGHT=new Set([8,12,14,
 const FC='"Barlow Condensed","Arial Narrow",sans-serif',FB='"Barlow",system-ui,sans-serif';
 const ST={good:'#2ad37a',warn:'#ffb02e',bad:'#ff4136'};
 const CHIP={good:'#11804a',warn:'#b86f00',bad:'#cc2219'};
+const SITE='taranidhran1206-a11y.github.io/rep-grader';
 const YEL='#ffd23f',BLU='#1d43c9',SKY='#8ea8ff',CORAL='#ff8a7a',MUT='#a9b1c3';
 const REFN={foot:'midfoot line',shoulder:'shoulder line',hands:'centre line'};
 
@@ -787,7 +794,7 @@ function drawBody(g,L,p,i,cur,last){
     g.setLineDash([]);font(g,600,u0*.9);const tx=REFN[ex.ref],tw=g.measureText(tx).width;const ty=L.oy+u0*.8;rrect(g,x-tw/2-u0*.4,ty,tw+u0*.8,u0*1.5,u0*.4);g.fillStyle='rgba(8,11,20,.7)';g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(tx,x,ty+u0*1.1);g.textAlign='left'}
   g.setLineDash([]);
   // bar path for this rep
-  if(ex.trail&&cur){const w=SIDES[side][ex.bar];g.beginPath();let on=false;for(let j=cur.i0;j<=i;j++){const q=A.F[j].p;if(!q)continue;const x=q[w*3]*k+ox,y=q[w*3+1]*k+oy;if(on)g.lineTo(x,y);else{g.moveTo(x,y);on=true}}
+  if(ex.trail&&cur&&c.view===ex.view){const w=SIDES[side][ex.bar];g.beginPath();let on=false;for(let j=cur.i0;j<=i;j++){const q=A.F[j].p;if(!q)continue;const x=q[w*3]*k+ox,y=q[w*3+1]*k+oy;if(on)g.lineTo(x,y);else{g.moveTo(x,y);on=true}}
     g.strokeStyle=YEL;g.lineWidth=lw*.75;g.lineJoin='round';g.lineCap='round';g.globalAlpha=.9;g.stroke();g.globalAlpha=1}
   // skeleton: bones that failed a check on the last finished rep are coloured
   const flags=new Map();
@@ -900,7 +907,7 @@ function drawPanel(g,L,T,i,p,cur,last,ph){
       const bh=Math.min(s.h,lines.length*u*lh+u*1.05);rrect(g,x0,y,w,bh,u*.45);g.fillStyle=col;g.fill();
       g.fillStyle='#fff';lines.forEach((l,j)=>g.fillText(l,x0+u*.6,y+u*(.45+fs)+j*u*lh));
     }else if(s.id==='foot'){
-      font(g,500,u*.78);g.fillStyle=MUT;g.textAlign='center';g.fillText(fitT(g,`Rep grader · distances scaled to ${r0(A.hcm)} cm`,w),L.px+L.P/2,y+u*.95);g.textAlign='left';
+      font(g,500,u*.78);g.fillStyle=MUT;g.textAlign='center';const _cf=`Rep grader · ${SITE}`,_cc=g.measureText(_cf).width<=w?_cf:`Rep grader · ${r0(A.hcm)} cm`;g.fillText(fitT(g,_cc,w),L.px+L.P/2,y+u*.95);g.textAlign='left';
     }
   }
   g.restore();
@@ -1171,6 +1178,15 @@ $('copy').onclick=async()=>{if(!S.A)return;const t=summaryText();try{await navig
 
 // ---------- start with the sample set playing
 if(/Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance|Snapchat/i.test(navigator.userAgent))$('inapp').hidden=false;
+// A copy rehosted on another site shows where the original is. This is a deterrent, not a lock:
+// the claude.ai version runs in a frame and is skipped, as are localhost and the owner's own site.
+(function(){try{if(window.top!==window.self||!/^https?:$/.test(location.protocol))return;
+  const h=location.hostname.toLowerCase(),own=['taranidhran1206-a11y.github.io','localhost','127.0.0.1','[::1]','::1',''],mine=[];
+  if(own.includes(h)||mine.includes(h))return;
+  const b=document.createElement('div');b.id='own';
+  b.innerHTML='Unofficial copy of <b>Rep grader</b>. The original is at <a href="https://'+SITE+'/" target="_blank" rel="noopener">'+SITE+'</a>.<button type="button" aria-label="Dismiss">\u00d7</button>';
+  b.querySelector('button').onclick=()=>b.remove();(document.body||document.documentElement).appendChild(b);
+}catch(e){}})();
 S.ex=EX[prefs.ex]?prefs.ex:'squat';setUnit(prefs.unit==='ft'?'ft':'cm');
 if(prefs.cm)$('cm').value=prefs.cm;if(prefs.ft)$('ft').value=prefs.ft;if(prefs.in)$('in').value=prefs.in;
 setQuality(prefs.quality==='fast'?'fast':'best');renderChips();
