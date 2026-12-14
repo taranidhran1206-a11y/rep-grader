@@ -32,6 +32,10 @@ h2{font:700 25px/1.1 var(--fc);margin:0 0 12px}
 .step:last-child{border:0;margin:0;padding:0}
 @media(min-width:980px){.setup{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr) minmax(0,1.1fr);gap:44px;align-items:start}.setup .step{border:0;margin:0;padding:0}}
 .player{margin-top:clamp(28px,4vw,48px);scroll-margin-top:10px}
+.player:fullscreen,.player.fs{position:fixed;inset:0;z-index:50;margin:0;display:flex;flex-direction:column;gap:0;overflow:auto;color-scheme:dark;background:#0c0e12;color:#f1f2f5;padding:10px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
+.player:-webkit-full-screen{position:fixed;inset:0;margin:0;display:flex;flex-direction:column;color-scheme:dark;background:#0c0e12;color:#f1f2f5;padding:10px 14px 8px}
+.player:fullscreen .stage,.player.fs .stage,.player:-webkit-full-screen .stage{flex:1 1 auto;height:auto;min-height:220px;border-radius:10px}
+.player:fullscreen .controls,.player.fs .controls{margin-top:8px}.player:fullscreen .tools,.player.fs .tools{margin-top:6px}
 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 17px/1 var(--fc);margin-right:10px;vertical-align:2px}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .chip{min-height:54px;padding:7px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px/1.15 var(--fb);cursor:pointer;text-align:left}
@@ -77,7 +81,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
 .controls{display:flex;align-items:center;gap:10px;margin-top:12px}
 .controls button{width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer;flex:none}
 .controls svg{width:22px;height:22px;fill:currentColor}
-.controls input[type=range]{flex:1;accent-color:var(--blue);height:44px;margin:0}
+.controls svg.st{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.controls input[type=range]{flex:1;height:44px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;--p:0%}
+.controls input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--blueInk) var(--p),var(--line) var(--p))}
+.controls input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#fff;border:4px solid var(--blueInk)}
+.controls input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+.controls input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blueInk)}
+.controls input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:4px solid var(--blueInk)}
 .controls select{height:44px;font:600 16px var(--fb);border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 6px;flex:none}
 #time{font:600 17px var(--fc);min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums;flex:none}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:10px}
@@ -195,7 +205,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
         <div class="bar"><i id="runBar"></i></div><p id="runS"></p>
       </div>
       <p id="err" class="err" role="alert" hidden></p>
-      <div id="stage" class="stage" tabindex="0" aria-label="Playback with coaching overlay. Space plays or pauses, arrow keys step.">
+      <div id="stage" class="stage" tabindex="0" aria-label="Playback with coaching overlay. Space plays or pauses, arrow keys step, F or a double click toggles full screen.">
         <video id="vid" playsinline muted preload="auto"></video>
         <canvas id="cv" width="720" height="1280"></canvas>
       </div>
@@ -204,6 +214,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
         <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position">
         <span id="time">0:00</span>
         <select id="rate" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
+        <button id="fsBtn" type="button" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" class="st"><path id="fsIc" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       </div>
       <div class="tools">
         <div id="repNav" class="repnav" aria-label="Jump to rep"></div>
@@ -894,7 +905,7 @@ function drawPanel(g,L,T,i,p,cur,last,ph){
 }
 
 const fmt=t=>{t=Math.max(0,t);return`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`};
-function syncUi(){$('seek').value=S.dur?Math.round(S.t/S.dur*1000):0;$('time').textContent=fmt(S.t);$('playIc').setAttribute('d',S.playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M8 5v14l11-7z');$('play').setAttribute('aria-label',S.playing?'Pause':'Play')}
+function syncUi(){$('seek').value=S.dur?Math.round(S.t/S.dur*1000):0;$('seek').style.setProperty('--p',(S.dur?S.t/S.dur*100:0).toFixed(2)+'%');$('time').textContent=fmt(S.t);$('playIc').setAttribute('d',S.playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M8 5v14l11-7z');$('play').setAttribute('aria-label',S.playing?'Pause':'Play')}
 function loop(now){
   if(!S.playing){S.raf=0;return}
   if(S.mode==='demo'){S.t+=(now-S.last)/1000*S.rate;S.last=now;if(S.t>=S.dur){if(S.rec){S.t=S.dur;draw(S.t);pause();return}S.t=0}}
@@ -1084,7 +1095,26 @@ $('go').onclick=async()=>{
 };
 $('cancel').onclick=()=>{S.cancel=true;if(S.abort)S.abort.abort()};
 $('play').onclick=()=>S.playing?pause():play();
-$('stage').addEventListener('keydown',e=>{if(S.busy)return;if(e.key===' '||e.key==='k'){e.preventDefault();S.playing?pause():play()}else if(e.key==='ArrowLeft'){e.preventDefault();seek(S.t-.5)}else if(e.key==='ArrowRight'){e.preventDefault();seek(S.t+.5)}});
+// ---------- full screen: the whole player (video, stats panel and controls); if the browser or the
+// page's frame refuses, the player covers the window instead
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const isFs=()=>!!fsEl()||$('player').classList.contains('fs');
+function syncFs(){const on=isFs();$('fsBtn').setAttribute('aria-label',on?'Exit full screen':'Full screen');$('fsBtn').title=on?'Exit full screen (F)':'Full screen (F)';
+  $('fsIc').setAttribute('d',on?'M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
+  document.documentElement.style.overflow=$('player').classList.contains('fs')?'hidden':''}
+async function toggleFs(){
+  const P=$('player');
+  if(isFs()){if(fsEl()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}P.classList.remove('fs');syncFs();$('stage').focus();return}
+  const req=P.requestFullscreen||P.webkitRequestFullscreen;
+  // some browsers and embedded frames leave the request pending or refuse it: then cover the window instead
+  try{if(!req||document.fullscreenEnabled===false)throw 0;const r=req.call(P);if(r&&r.catch)r.catch(()=>{});
+    await Promise.race([r,new Promise(res=>setTimeout(res,600))]);if(!fsEl())throw 0}catch{P.classList.add('fs')}
+  syncFs();$('stage').focus();
+}
+document.addEventListener('fullscreenchange',syncFs);document.addEventListener('webkitfullscreenchange',syncFs);
+$('fsBtn').onclick=toggleFs;$('stage').addEventListener('dblclick',toggleFs);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('player').classList.contains('fs')){$('player').classList.remove('fs');syncFs()}});
+$('stage').addEventListener('keydown',e=>{if(S.busy)return;if(e.key===' '||e.key==='k'){e.preventDefault();S.playing?pause():play()}else if(e.key==='f'||e.key==='F'){e.preventDefault();toggleFs()}else if(e.key==='ArrowLeft'){e.preventDefault();seek(S.t-.5)}else if(e.key==='ArrowRight'){e.preventDefault();seek(S.t+.5)}});
 $('seek').addEventListener('input',e=>{if(S.busy)return;seek(e.target.value/1000*S.dur)});
 $('rate').onchange=e=>{S.rate=+e.target.value;if(S.mode==='video'&&!S.busy)vid.playbackRate=S.rate};
 for(const id of['reps','repNav'])$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-rep]');if(b&&!S.busy)playRep(+b.dataset.rep)});
