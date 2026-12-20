@@ -17,6 +17,9 @@
 --good:light-dark(#11804a,#3fd283);--warn:light-dark(#b06a00,#f6b13c);--bad:light-dark(#cc2219,#ff6157);
 --fb:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;--fc:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Browsers without light-dark() (Chrome and Android WebView before 123, Safari before 17.5): the light theme */
+@supports not (color:light-dark(#000,#fff)){:root{color-scheme:light;--bg:#ffffff;--panel:#eef1f6;--line:#d5dae3;--ink:#0f1115;--mut:#4a5160;--blueInk:#1d43c9;--good:#11804a;--warn:#b06a00;--bad:#cc2219}
+.inapp{background:#fff3d1}.drop.over{background:#e3e9fb}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
