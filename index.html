@@ -162,6 +162,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
 .copyr{grid-column:1/-1;margin:10px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}.copyr b{color:var(--ink)}.copyr a{color:var(--blueInk)}
 #own{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#111318;color:#fff;font:600 14px var(--fb);border-top:2px solid var(--red)}
 #own a{color:#8ea8ff}#own button{margin-left:6px;width:30px;height:30px;border-radius:50%;border:0;background:#2a2f3a;color:#fff;font-size:18px;line-height:1;cursor:pointer;flex:none}
+/* inside Forge (?embed=forge): a slimmer header, and Save to Forge beside the other actions */
+body.embed .top{padding-block:14px}body.embed .top p{display:none}
+#toForge{background:#e53935}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -248,6 +251,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
       <div><h2>Every rep</h2><div id="reps" class="reps"></div></div>
     </div>
     <div class="actions">
+      <button id="toForge" class="primary" type="button" hidden>Save to Forge</button>
       <button id="save" class="primary" type="button">Create coached video</button>
       <button id="copy" class="sec" type="button">Copy summary</button>
       <button id="again" class="sec" type="button">Grade another video</button>
@@ -290,6 +294,9 @@ const FC='"Barlow Condensed","Arial Narrow",sans-serif',FB='"Barlow",system-ui,s
 const ST={good:'#2ad37a',warn:'#ffb02e',bad:'#ff4136'};
 const CHIP={good:'#11804a',warn:'#b86f00',bad:'#cc2219'};
 const SITE='taranidhran1206-a11y.github.io/rep-grader';
+const Q=new URLSearchParams(location.search),EMBED=Q.get('embed')==='forge';
+const HOST=EMBED&&window.ForgeHost&&typeof window.ForgeHost.saveResult==='function'?window.ForgeHost:null;
+const PARENT=EMBED&&!HOST&&window.parent!==window?window.parent:null;
 const YEL='#ffd23f',BLU='#1d43c9',SKY='#8ea8ff',CORAL='#ff8a7a',MUT='#a9b1c3';
 const REFN={foot:'midfoot line',shoulder:'shoulder line',hands:'centre line'};
 
@@ -1033,7 +1040,8 @@ function syncRaw(){fitCanvas();$('rawBtn').setAttribute('aria-pressed',S.rawView
 function resetRec(){S.recBlob=null;S.recFor=null;$('save').textContent='Create coached video';$('actMsg').textContent=''}
 
 function renderResults(A,demo){
-  const ex=EX[A.ex],s=A.sum,R=A.reps;resetRec();setView();
+  const ex=EX[A.ex],s=A.sum,R=A.reps;resetRec();setView();S.demo=!!demo;
+  if(EMBED){const b=$('toForge');b.hidden=!!demo||!(HOST||PARENT);b.disabled=false;b.textContent='Save to Forge'}
   $('res').hidden=false;$('resNote').hidden=!demo;$('resWarn').hidden=!A.warn;$('resWarn').textContent=A.warn;
   $('resTitle').textContent=`${ex.name}: ${s.n} rep${s.n===1?'':'s'} graded`;
   $('score').textContent=s.score;$('score').style.color=`var(--${lvlScore(s.score)})`;$('grade').textContent=s.grade;
@@ -1061,6 +1069,14 @@ function summaryText(){
   if(s.passed.length)o.push('Passed on every rep: '+s.passed.map(a=>a.label).join(', '));
   o.push('Rep scores: '+A.reps.map(r=>r.score).join(', '));o.push('Graded with Rep grader');
   return o.join('\n');
+}
+
+// What Save to Forge hands over: the set's numbers, the top fixes and the plain-text summary
+function resultPayload(){
+  const A=S.A,ex=EX[A.ex],s=A.sum;
+  return{type:'repgrader:result',v:1,ex:A.ex,name:ex.name,reps:s.n,score:s.score,grade:s.grade,
+    fixes:s.fixes.slice(0,3).map(f=>({label:f.label,cue:f.cue,flag:f.flag,total:f.total})),
+    passed:s.passed.map(a=>a.label),scores:A.reps.map(r=>r.score),summary:summaryText(),at:Date.now()};
 }
 
 async function loadVideo(f){
@@ -1158,8 +1174,21 @@ async function record(){
   if(!parts.length)throw new Error('The browser could not finish the recording. Keep this tab visible and try again.');
   return{blob:new Blob(parts,{type}),name:`${S.A.ex}-form-check.${ext}`,ext,audio:!!at};
 }
+// In the Forge app the page can't download a file itself, so the video goes to the app in pieces
+async function hostSave(blob,name){
+  const id=HOST.beginVideo(name,blob.type||'video/mp4');if(!id)throw new Error('Forge could not start saving the video.');
+  const CH=786432;
+  for(let o=0;o<blob.size;o+=CH){
+    const b=new Uint8Array(await blob.slice(o,o+CH).arrayBuffer());let t='';
+    for(let i=0;i<b.length;i+=32768)t+=String.fromCharCode.apply(null,b.subarray(i,i+32768));
+    if(!HOST.appendVideo(id,btoa(t)))throw new Error('Forge stopped saving the video.');
+    $('actMsg').textContent=`Saving to your phone: ${Math.min(100,Math.round((o+CH)/blob.size*100))}%`;
+  }
+  return HOST.endVideo(id)||`Saved ${name}.`;
+}
 async function saveBlob(){
   const blob=S.recBlob,name=S.recName;
+  if(HOST&&typeof HOST.beginVideo==='function'){busy(true);try{$('actMsg').textContent=await hostSave(blob,name)}catch(e){$('actMsg').textContent=e.message||String(e)}busy(false);return}
   if(window.claude&&window.claude.use){const d=await dlP;
     if(!d){$('actMsg').textContent='Saving isn\'t available in this view. Open this page on claude.ai in a browser to save.';return}
     try{await d.save({filename:name,data:blob});$('actMsg').textContent=`Saved ${name}.`}catch(e){$('actMsg').textContent=e&&e.code==='declined'?'Not saved.':`Couldn't save: ${(e&&(e.message||e.code))||'unknown error'}.`}}
@@ -1176,6 +1205,18 @@ $('save').onclick=async()=>{
 };
 $('copy').onclick=async()=>{if(!S.A)return;const t=summaryText();try{await navigator.clipboard.writeText(t);$('actMsg').textContent='Summary copied.'}catch{const b=$('copyBox');b.hidden=false;b.value=t;b.focus();b.select();$('actMsg').textContent='Copy the text below.'}};
 
+// ---------- inside Forge: ?embed=forge (the Forge app passes ForgeHost; the Forge website frames the page)
+$('toForge').onclick=()=>{
+  if(!S.A||S.busy||S.demo)return;const p=resultPayload(),b=$('toForge');
+  try{
+    if(HOST){const m=HOST.saveResult(JSON.stringify(p));b.disabled=true;b.textContent='Saved to Forge';$('actMsg').textContent=m||''}
+    else if(PARENT){PARENT.postMessage(p,'*');b.disabled=true;b.textContent='Saved to Forge'}
+  }catch(e){console.error(e);$('actMsg').textContent='Couldn\'t reach Forge. Try again.'}
+};
+// The Forge website answers with where it saved the result
+window.addEventListener('message',e=>{if(!PARENT||e.source!==PARENT||!e.data||e.data.type!=='forge:saved')return;$('actMsg').textContent=String(e.data.text||'')});
+if(EMBED)document.body.classList.add('embed');
+
 // ---------- start with the sample set playing
 if(/Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance|Snapchat/i.test(navigator.userAgent))$('inapp').hidden=false;
 // A copy rehosted on another site shows where the original is. This is a deterrent, not a lock:
@@ -1187,7 +1228,7 @@ if(/Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance|Snapchat/i.test(navigator.us
   b.innerHTML='Unofficial copy of <b>Rep grader</b>. The original is at <a href="https://'+SITE+'/" target="_blank" rel="noopener">'+SITE+'</a>.<button type="button" aria-label="Dismiss">\u00d7</button>';
   b.querySelector('button').onclick=()=>b.remove();(document.body||document.documentElement).appendChild(b);
 }catch(e){}})();
-S.ex=EX[prefs.ex]?prefs.ex:'squat';setUnit(prefs.unit==='ft'?'ft':'cm');
+S.ex=EMBED&&EX[Q.get('ex')]?Q.get('ex'):EX[prefs.ex]?prefs.ex:'squat';setUnit(prefs.unit==='ft'?'ft':'cm');
 if(prefs.cm)$('cm').value=prefs.cm;if(prefs.ft)$('ft').value=prefs.ft;if(prefs.in)$('in').value=prefs.in;
 setQuality(prefs.quality==='fast'?'fast':'best');renderChips();
 S.layPref=['side','story'].includes(prefs.lay)?prefs.lay:'auto';$('lay').value=S.layPref;
